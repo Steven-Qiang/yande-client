@@ -2,11 +2,11 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-获取 [yande.re](https://yande.re) 图片板数据：首页列表、按 tag 取图、搜索 tag。
+[yande.re](https://yande.re) 图片站接口客户端：图片、tag 图片与标签搜索。
 
-零运行时依赖，以 ESM 形式发布并自带 TypeScript 类型。需要 Node 18+。
+零运行时依赖，ESM 输出并带 TypeScript 类型，要求 Node 18+。
 
-同一套接口的 PHP 实现位于仓库根目录。
+同一套接口的 PHP 实现在仓库根目录。
 
 ## 安装
 
@@ -14,30 +14,48 @@
 npm install yande-client
 ```
 
-## 使用
+## 用法
+
+每个资源是一个纯函数模块，按需单独导入：
 
 ```js
-import { YandeClient } from 'yande-client';
+import { index, tag } from 'yande-client/posts';
+import { search } from 'yande-client/tags';
 
-const client = new YandeClient();
-
-const latest = await client.index(1);           // 首页第 1 页
-const tagged = await client.tag('cat', 1);      // tag 下第 1 页
-const found = await client.searchTag('miku', 'count', 0);
+const latest = await index(1); // 首页第 1 页
+const tagged = await tag('cat', 1); // 某个 tag 的第 1 页
+const found = await search('miku', 'count', 0);
 ```
 
-配置项：
+也可以从包根一次性导入：
 
 ```js
-const client = new YandeClient({
-    endpoint: 'https://yande.re',   // 接口根地址
-    timeout: 20000,                 // 单次请求超时，毫秒
+import { posts, tags } from 'yande-client';
+
+await posts.index(1);
+await tags.search('miku', 'count', 0);
+```
+
+连接参数默认指向 yande.re、超时 20 秒，可改动一次：
+
+```js
+import { configure } from 'yande-client';
+
+configure({
+  endpoint: 'https://yande.re', // 接口根地址
+  timeout: 20000, // 单次请求超时毫秒数
 });
+```
+
+单个调用需要不同设置时，每个函数还接受可选的尾参：
+
+```js
+await index(1, 40, { timeout: 30000 });
 ```
 
 ## 返回结构
 
-与 PHP 包返回结构完全一致，两种语言可以互换：
+与 PHP 包完全一致，两种语言可以互换：
 
 ```json
 {
@@ -54,19 +72,34 @@ const client = new YandeClient({
 }
 ```
 
-- `message` 正常时为空字符串，无数据时为 `"no data"`
-- `thumb` 取接口的 `preview_url`，`large` 取 `file_url`
-- `alt` 由 `rating` / `score` / `tags` / `author` 拼接
+- `message` 成功时为空字符串
+- `thumb` 来自接口的 `preview_url`，`large` 来自 `file_url`
+- `alt` 由 `rating` / `score` / `tags` / `author` 组装
 
-## API
+## 模块
 
-| 方法 | 参数 | 返回 |
-| --- | --- | --- |
-| `index(page = 1, limit = 40)` | `page` 小于 1 按 1；`limit` 上限 100 | `ListResult<Post>` |
-| `tag(tag, page = 1, limit = 40)` | `tag` 不能为空 | `ListResult<Post>` |
-| `searchTag(keyword, order = 'name', type = 0, limit = 40)` | `order`: `name` / `count` / `date`；`type`: `0` General, `1` Artist, `3` Copyright, `4` Character, `5` Circle, `6` Faults | `ListResult<Tag>` |
+所有函数返回 `Result<T>`，即 `{ message, data }`。
+
+| 模块                     | 函数                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| `yande-client/posts`     | `index(page, limit)`、`tag(tag, page, limit)`、`get(id)`、`list(options)`      |
+| `yande-client/tags`      | `list(options)`、`search(keyword, order, type, limit)`、`related(tags, type?)` |
+| `yande-client/artists`   | `list(options)`                                                                |
+| `yande-client/comments`  | `list(postId)`                                                                 |
+| `yande-client/pools`     | `list(options)`、`get(id, page)`                                               |
+| `yande-client/wiki`      | `list(options)`                                                                |
+| `yande-client/notes`     | `list(postId)`、`search(query)`、`history(options)`                            |
+| `yande-client/users`     | `list(options)`                                                                |
+| `yande-client/threads`   | `list(parentId?)`                                                              |
+| `yande-client/favorites` | `list(postId)`                                                                 |
+
+`posts.list()` 支持网站的全部 meta tag（`rating:s`、`order:score`、`id:1..100` 等）。传 `apiVersion: 2` 返回 v2 结构 `{ posts, pool_posts, pools, tags }`。
+
+写接口（`post/create`、`tag/update` 等）没有封装：它们需要登录态。
 
 参数非法抛 `TypeError`；请求或解析失败抛 `YandeError`，带可选 `statusCode`。
+
+完整参数见[仓库根 README](../README.zh-CN.md#方法)。
 
 ## 测试
 

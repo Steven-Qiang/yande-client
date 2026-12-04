@@ -2,26 +2,31 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-获取 [yande.re](https://yande.re) 的图片信息：首页列表、按 tag 取图、搜索 tag。
+[![CI](https://img.shields.io/github/actions/workflow/status/Steven-Qiang/yande-client/ci.yml?branch=master&label=CI)](https://github.com/Steven-Qiang/yande-client/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/yande-client?logo=npm)](https://www.npmjs.com/package/yande-client)
+[![Packagist](https://img.shields.io/packagist/v/steven-qiang/yande-client?logo=packagist)](https://packagist.org/packages/steven-qiang/yande-client)
+[![License](https://img.shields.io/github/license/Steven-Qiang/yande-client)](LICENSE)
 
-数据来自官方 JSON 接口（`/post.json`、`/tag.json`），零第三方依赖。
+获取 [yande.re](https://yande.re) 的图片、标签与标签搜索数据。
 
-两种实现，返回结构完全一致：
+数据来自 yande.re 官方 JSON 接口（`/post.json`、`/tag.json`），无第三方依赖。
+
+两份实现，返回结构完全一致：
 
 | 包 | 位置 | 安装 |
 | --- | --- | --- |
 | PHP 7.4 - 8.4 | 仓库根目录 | `composer require steven-qiang/yande-client` |
-| Node 18+ | `js/` 目录 | `npm install yande-client` |
+| Node 18+ | `js/` | `npm install yande-client` |
 
-## PHP 包
+## PHP
 
 ### 环境要求
 
 - PHP >= 7.4
 - 扩展：`json`、`openssl`
-- 能访问 yande.re 的网络
+- 能访问 yande.re
 
-TLS 校验始终开启，不提供关闭开关。
+TLS 校验始终开启，不可关闭。
 
 ### 安装
 
@@ -29,28 +34,35 @@ TLS 校验始终开启，不提供关闭开关。
 composer require steven-qiang/yande-client
 ```
 
-### 使用
+### 用法
+
+每个资源是独立的一类静态方法，不需要持有客户端实例：
 
 ```php
 require 'vendor/autoload.php';
 
-$yande = new StevenQiang\Yande\Yande();
+use StevenQiang\Yande\Api\Posts;
+use StevenQiang\Yande\Api\Tags;
 
-$list = $yande->index(1);                        // 首页第 1 页
-$list = $yande->tag('cat', 1);                   // tag 下第 1 页
-$list = $yande->searchTag('miku', 'count', 0);   // 搜索 tag
+$list = Posts::index(1);                    // 首页第 1 页
+$list = Posts::tag('cat', 1);               // 某个 tag 的图片
+$list = Tags::search('miku', 'count', 0);   // 标签搜索
 ```
 
-代理与超时：
+连接参数设置一次即可：
 
 ```php
-$yande = new StevenQiang\Yande\Yande([
+use StevenQiang\Yande\Config;
+
+Config::configure([
     'proxy' => 'http://127.0.0.1:7897',
     'timeout' => 20,
 ]);
 ```
 
-### 作为 HTTP 接口
+`transport` 默认是 `auto`：PHP 流直接使用系统证书存储，不需要配 CA bundle。要强制走某一种时把 `transport` 设成 `curl` 或 `stream`，只有该传输方式需要指定证书文件时才传 `ca_bundle`。
+
+### 作为 HTTP 接口运行
 
 ```bash
 php -S 127.0.0.1:8000
@@ -62,9 +74,9 @@ http://127.0.0.1:8000/example.php?do=tag&tag=cat&page=1
 http://127.0.0.1:8000/example.php?do=searchTag&keyword=miku&order=count&type=0
 ```
 
-参数非法返回 400，上游请求失败返回 502，其余异常返回 500。
+参数非法返回 400，上游失败返回 502，其余返回 500。
 
-## npm 包
+## npm
 
 ### 安装
 
@@ -72,21 +84,37 @@ http://127.0.0.1:8000/example.php?do=searchTag&keyword=miku&order=count&type=0
 npm install yande-client
 ```
 
-### 使用
+### 用法
+
+每个资源是一个纯函数模块，只导入用到的部分：
 
 ```js
-import { YandeClient } from 'yande-client';
+import { index, tag } from 'yande-client/posts';
+import { search } from 'yande-client/tags';
 
-const client = new YandeClient();
-
-const latest = await client.index(1);
-const tagged = await client.tag('cat', 1);
-const found = await client.searchTag('miku', 'count', 0);
+const latest = await index(1);
+const tagged = await tag('cat', 1);
+const found = await search('miku', 'count', 0);
 ```
 
-参数非法抛 `TypeError`，请求或解析失败抛 `YandeError`，带可选 `statusCode`。
+也可以从包根一次性导入：
 
-详细说明见 [js/README.zh-CN.md](js/README.zh-CN.md)。
+```js
+import { posts, tags } from 'yande-client';
+
+await posts.index(1);
+await tags.search('miku', 'count', 0);
+```
+
+连接参数默认指向 yande.re、超时 20 秒，可改动一次：
+
+```js
+import { configure } from 'yande-client';
+
+configure({ timeout: 30000 });
+```
+
+参数非法抛 `TypeError`；请求或解析失败抛 `YandeError`，带可选 `statusCode`。
 
 ## 返回结构
 
@@ -105,58 +133,156 @@ const found = await client.searchTag('miku', 'count', 0);
 }
 ```
 
-- `message` 正常时为空字符串，无数据时为 `"no data"`
-- `thumb` 取接口的 `preview_url`，`large` 取 `file_url`
-- `alt` 由 `rating` / `score` / `tags` / `author` 拼接
+- `message` 成功时为空字符串
+- `thumb` 来自 `preview_url`，`large` 来自 `file_url`
+- `alt` 由 `rating` / `score` / `tags` / `author` 组装
 
 ## 方法
 
+### 图片
+
+类 `StevenQiang\Yande\Api\Posts`，模块 `yande-client/posts`。
+
 | 方法 | 参数 | 返回 |
 | --- | --- | --- |
-| `index(page = 1, limit = 40)` | `page` 小于 1 按 1；`limit` 上限 100 | 图片列表 |
-| `tag(tag, page = 1, limit = 40)` | `tag` 不能为空 | 图片列表 |
-| `searchTag(keyword, order = 'name', type = 0, limit = 40)` | `order`: `name` / `count` / `date`；`type`: `0` General, `1` Artist, `3` Copyright, `4` Character, `5` Circle, `6` Faults | tag 列表 |
+| `index(page = 1, limit = 40)` | 首页图片 | `Post[]` |
+| `tag(tag, page = 1, limit = 40)` | 某个 tag 的图片 | `Post[]` |
+| `get(id)` | 单张图片，不存在时 `null` | `Post \| null` |
+| `list(options)` | `tags`、`page`、`limit`、`apiVersion`、`includeTags`、`includePools` | `Post[]` 或 v2 结构 |
 
-## 测试
+`list()` 支持网站上的全部 meta tag，例如 `rating:s`、`order:score`、`id:1..100`、`holds:false`。
+
+`apiVersion: 2` 返回 v2 结构 `{ posts, pool_posts, pools, tags }`，其中 `tags` 是 tag 名到类型的映射。
+
+### 标签
+
+类 `StevenQiang\Yande\Api\Tags`，模块 `yande-client/tags`。
+
+| 方法 | 参数 | 返回 |
+| --- | --- | --- |
+| `list(options)` | `limit`、`page`、`order`、`id`、`afterId`、`name`、`namePattern` | `Tag[]` |
+| `search(keyword, order = 'name', type = 0, limit = 40)` | `order`：`name` / `count` / `date`；`type`：`0` General、`1` Artist、`3` Copyright、`4` Character、`5` Circle、`6` Faults | `Tag[]` |
+| `related(tags, type?)` | `tags` 字符串或数组；`type`：`general` / `artist` / `copyright` / `character` | `map` |
+
+### 画师
+
+类 `StevenQiang\Yande\Api\Artists`，模块 `yande-client/artists`。
+
+| 方法 | 参数 | 返回 |
+| --- | --- | --- |
+| `list(options)` | `name`、`order`（`date` / `name`）、`page` | `Artist[]` |
+
+### 评论
+
+类 `StevenQiang\Yande\Api\Comments`，模块 `yande-client/comments`。
+
+| 方法 | 参数 | 返回 |
+| --- | --- | --- |
+| `list(postId)` | 某张图片的评论 | `Comment[]` |
+
+### 图集
+
+类 `StevenQiang\Yande\Api\Pools`，模块 `yande-client/pools`。
+
+| 方法 | 参数 | 返回 |
+| --- | --- | --- |
+| `list(options)` | `query`、`page` | `Pool[]` |
+| `get(id, page = 1)` | 图集及其图片 | `PoolDetail` |
+
+### Wiki
+
+类 `StevenQiang\Yande\Api\Wiki`，模块 `yande-client/wiki`。
+
+| 方法 | 参数 | 返回 |
+| --- | --- | --- |
+| `list(options)` | `order`（`title` / `date`）、`limit`、`page`、`query` | `WikiPage[]` |
+
+### 注释
+
+类 `StevenQiang\Yande\Api\Notes`，模块 `yande-client/notes`。
+
+| 方法 | 参数 | 返回 |
+| --- | --- | --- |
+| `list(postId)` | 某张图片的注释 | `Note[]` |
+| `search(query)` | 搜索注释正文 | `Note[]` |
+| `history(options)` | `limit`、`page`、`postId`、`id` | `Note[]` |
+
+### 用户、论坛、收藏
+
+| 资源 | 类 / 模块 | 方法 |
+| --- | --- | --- |
+| 用户 | `Users` / `yande-client/users` | `list(options)`，支持 `id`、`name` |
+| 论坛 | `Threads` / `yande-client/threads` | `list(parentId?)` |
+| 收藏 | `Favorites` / `yande-client/favorites` | `list(postId)` |
+
+### 未封装
+
+写接口（`post/create`、`post/update`、`tag/update`、`wiki/update`、`pool/create` 等）没有实现：它们需要登录态，不在只读客户端的范围内。
+
+## 开发
+
+需要 PHP 7.4+ 与 Node 18+。
 
 ```bash
-# PHP 单元测试
-php tests/run.php
+npm install                  # 安装 git 钩子与共享工具链
+npm run setup:php-cs-fixer   # 下载 PHP CS Fixer
 
-# PHP 集成测试（真实请求 yande.re）
-php tests/integration.php
-YANDE_PROXY=http://127.0.0.1:7897 php tests/integration.php
+npm run lint                 # 对 js/ 跑 ESLint
+npm run lint:fix             # ESLint 自动修复
+npm run lint:php             # PHP CS Fixer 检查
+npm run lint:php:fix         # PHP CS Fixer 修复
 
-# npm 包
-cd js && npm test
+php tests/run.php            # PHP 单元测试，不联网
+php tests/integration.php    # PHP 集成测试，真实请求 yande.re
+npm test                     # 构建 npm 包并跑其测试
 ```
+
+提交前 husky 会检查两种语言：`pre-commit` 跑 lint-staged（对 `js/**/*.{ts,js}` 跑 ESLint，对 `**/*.php` 跑 PHP CS Fixer），`commit-msg` 按 `commitlint.config.js` 的 Conventional Commits 规则跑 commitlint。
 
 ## 目录结构
 
 ```
 .
-├── src/                    PHP 源码
-├── tests/                  PHP 测试与共享 fixtures
+├── autoload.php            不依赖 composer 的自动加载
+├── src/
+│   ├── Config.php          地址、超时、代理与 CA 证书
+│   ├── Request.php         GET 与 JSON 解析
+│   ├── Support.php         常量与共享辅助
+│   ├── HttpClient.php      基于 stream 的 HTTP 客户端
+│   ├── YandeException.php  请求失败
+│   └── Api/                每个资源一个类，静态方法
+├── tests/
+│   ├── fixtures/           录制的接口响应
+│   ├── run.php             单元测试
+│   └── integration.php     集成测试
 ├── example.php             HTTP 接口示例
 ├── composer.json
 └── js/                     npm 包
-    ├── src/                TypeScript 源码
+    ├── src/
+    │   ├── config.ts       配置与参数合并
+    │   ├── request.ts      GET 与 JSON 解析
+    │   ├── helpers.ts      映射与校验辅助
+    │   ├── constants.ts    限制与枚举
+    │   ├── errors.ts       YandeError
+    │   ├── index.ts        对外导出
+    │   ├── types/          每个资源一个类型文件
+    │   └── <resource>.ts   每个资源一个模块，纯函数
     ├── test/
     └── package.json
 ```
 
-## 已知限制
+## 限制
 
-- 依赖 yande.re 的接口字段，接口变动时 `alt` 的拼接需要同步调整
-- 只读，不提供下载图片的能力
-- 有速率限制，高频请求会返回非 2xx
+- 依赖 yande.re 的响应字段；`alt` 的组装方式需要随字段变化调整
+- 只读，不支持下载图片
+- 有频率限制，请求过密会返回非 2xx
 
 ## 发布
 
 发布由 GitHub Actions 自动完成（`.github/workflows/release.yml`）：
 
-- npm：每次推送到 `master`，semantic-release 按 Conventional Commits 规则发布 `js/` 包
-- PHP：Packagist 读取本仓库，发布任务创建的 tag 即为包版本
+- npm：推送到 `master` 后 semantic-release 按 Conventional Commits 发布 `js/` 包
+- PHP：Packagist 读取本仓库，发布任务创建的 tag 即包版本
 
 ## 许可证
 

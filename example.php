@@ -12,11 +12,11 @@
 
 declare(strict_types=1);
 
-require __DIR__ . '/src/YandeException.php';
-require __DIR__ . '/src/HttpClient.php';
-require __DIR__ . '/src/Yande.php';
+require __DIR__ . '/autoload.php';
 
-use StevenQiang\Yande\Yande;
+use StevenQiang\Yande\Api\Posts;
+use StevenQiang\Yande\Api\Tags;
+use StevenQiang\Yande\Config;
 use StevenQiang\Yande\YandeException;
 
 header('Content-Type: application/json; charset=utf-8');
@@ -70,21 +70,21 @@ function queryString($value, string $name): string
 try {
     $do = isset($_GET['do']) && is_string($_GET['do']) ? $_GET['do'] : '';
     $page = queryInt($_GET['page'] ?? null, 1);
-    $client = new Yande(clientOptions());
+    Config::configure(clientOptions());
 
     switch ($do) {
         case 'tag':
-            $result = $client->tag(queryString($_GET['tag'] ?? null, 'tag'), $page);
+            $result = Posts::tag(queryString($_GET['tag'] ?? null, 'tag'), $page);
             break;
 
         case 'searchTag':
             $order = isset($_GET['order']) && is_string($_GET['order']) ? $_GET['order'] : 'name';
             $type = queryInt($_GET['type'] ?? null, 0);
-            $result = $client->searchTag(queryString($_GET['keyword'] ?? null, 'keyword'), $order, $type);
+            $result = Tags::search(queryString($_GET['keyword'] ?? null, 'keyword'), $order, $type);
             break;
 
         case '':
-            $result = $client->index($page);
+            $result = Posts::index($page);
             break;
 
         default:

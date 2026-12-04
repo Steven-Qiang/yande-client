@@ -1,0 +1,27 @@
+{
+  "name": "yande-client-repo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Development tooling for the yande-client repository: git hooks, commit rules and linters",
+  "scripts": {
+    "prepare": "husky",
+    "lint": "npm --prefix js run lint",
+    "lint:fix": "npm --prefix js run lint:fix",
+    "lint:php": "php tools/php-cs-fixer.phar fix --dry-run --diff",
+    "lint:php:fix": "php tools/php-cs-fixer.phar fix",
+    "setup:php-cs-fixer": "node tools/download-php-cs-fixer.js",
+    "test": "npm --prefix js test",
+    "test:php": "php tests/run.php"
+  },
+  "lint-staged": {
+    "js/**/*.{ts,js}": "node js/node_modules/eslint/bin/eslint.js --config js/eslint.config.mjs --fix --no-warn-ignored",
+    "**/*.php": "php tools/php-cs-fixer.phar fix --config=.php-cs-fixer.php --path-mode=intersection"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.1",
+    "@commitlint/config-conventional": "^21.2.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.3.0"
+  }
+}

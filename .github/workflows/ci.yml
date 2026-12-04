@@ -32,8 +32,10 @@ jobs:
           coverage: none
 
       - name: Lint
+        if: matrix.php == '8.3'
         run: |
-          find . -name '*.php' -not -path './vendor/*' -not -path './js/node_modules/*' -print0 | xargs -0 -n1 -P4 php -l
+          curl -sSL -o tools/php-cs-fixer.phar https://cs.symfony.com/download/php-cs-fixer-v3.phar
+          php tools/php-cs-fixer.phar fix --dry-run --diff
 
       - name: Unit test
         run: php tests/run.php
@@ -69,6 +71,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Lint
+        run: npm run lint
 
       - name: Build
         run: npm run build

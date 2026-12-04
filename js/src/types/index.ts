@@ -1,0 +1,11 @@
+export type { Artist, ArtistOptions } from './artist.js';
+export type { Comment } from './comment.js';
+export type { Result } from './common.js';
+export type { FavoritedUsers } from './favorite.js';
+export type { Note, NoteHistoryOptions } from './note.js';
+export type { Pool, PoolDetail, PoolOptions } from './pool.js';
+export type { Post, PostsOptions, PostV2Response, RawPost } from './post.js';
+export type { Tag, TagsOptions } from './tag.js';
+export type { Thread } from './thread.js';
+export type { User, UserOptions } from './user.js';
+export type { WikiOptions, WikiPage } from './wiki.js';

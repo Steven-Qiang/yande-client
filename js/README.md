@@ -16,23 +16,41 @@ npm install yande-client
 
 ## Usage
 
+Each resource is a module of pure functions, imported on its own:
+
 ```js
-import { YandeClient } from 'yande-client';
+import { index, tag } from 'yande-client/posts';
+import { search } from 'yande-client/tags';
 
-const client = new YandeClient();
-
-const latest = await client.index(1);           // first page of the front page
-const tagged = await client.tag('cat', 1);      // first page of a tag
-const found = await client.searchTag('miku', 'count', 0);
+const latest = await index(1); // first page of the front page
+const tagged = await tag('cat', 1); // first page of a tag
+const found = await search('miku', 'count', 0);
 ```
 
-Options:
+The whole set is also available from the package root:
 
 ```js
-const client = new YandeClient({
-    endpoint: 'https://yande.re',   // API base URL
-    timeout: 20000,                 // per-request timeout in ms
+import { posts, tags } from 'yande-client';
+
+await posts.index(1);
+await tags.search('miku', 'count', 0);
+```
+
+Connection settings default to yande.re with a 20 second timeout and can be changed once:
+
+```js
+import { configure } from 'yande-client';
+
+configure({
+  endpoint: 'https://yande.re', // API base URL
+  timeout: 20000, // per-request timeout in ms
 });
+```
+
+Every function also accepts an optional trailing options object when a single call needs different settings:
+
+```js
+await index(1, 40, { timeout: 30000 });
 ```
 
 ## Response shape
@@ -54,19 +72,34 @@ The same shape the PHP package returns, so both languages stay interchangeable:
 }
 ```
 
-- `message` is empty on success and `"no data"` when nothing matched
+- `message` is empty on success
 - `thumb` comes from the API `preview_url`, `large` from `file_url`
 - `alt` is assembled from `rating` / `score` / `tags` / `author`
 
-## API
+## Modules
 
-| Method | Params | Returns |
-| --- | --- | --- |
-| `index(page = 1, limit = 40)` | `page` < 1 is clamped to 1, `limit` max 100 | `ListResult<Post>` |
-| `tag(tag, page = 1, limit = 40)` | `tag` must not be empty | `ListResult<Post>` |
-| `searchTag(keyword, order = 'name', type = 0, limit = 40)` | `order`: `name` / `count` / `date`; `type`: `0` General, `1` Artist, `3` Copyright, `4` Character, `5` Circle, `6` Faults | `ListResult<Tag>` |
+Every function resolves to `Result<T>` — `{ message, data }`.
+
+| Module                   | Functions                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| `yande-client/posts`     | `index(page, limit)`, `tag(tag, page, limit)`, `get(id)`, `list(options)`      |
+| `yande-client/tags`      | `list(options)`, `search(keyword, order, type, limit)`, `related(tags, type?)` |
+| `yande-client/artists`   | `list(options)`                                                                |
+| `yande-client/comments`  | `list(postId)`                                                                 |
+| `yande-client/pools`     | `list(options)`, `get(id, page)`                                               |
+| `yande-client/wiki`      | `list(options)`                                                                |
+| `yande-client/notes`     | `list(postId)`, `search(query)`, `history(options)`                            |
+| `yande-client/users`     | `list(options)`                                                                |
+| `yande-client/threads`   | `list(parentId?)`                                                              |
+| `yande-client/favorites` | `list(postId)`                                                                 |
+
+`posts.list()` accepts every meta tag the site supports (`rating:s`, `order:score`, `id:1..100`, …). With `apiVersion: 2` it resolves to the v2 payload `{ posts, pool_posts, pools, tags }`.
+
+Write endpoints (`post/create`, `tag/update`, …) are not wrapped: they need a logged in session.
 
 Invalid arguments throw `TypeError`; request or parse failures throw `YandeError` with an optional `statusCode`.
+
+The full parameter list is documented in the [repository README](../README.md#methods).
 
 ## Test
 

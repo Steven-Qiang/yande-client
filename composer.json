@@ -1,19 +1,33 @@
 {
     "name": "steven-qiang/yande-client",
-    "description": "Get post, tag and tag-search data from yande.re via its public JSON API",
+    "description": "Read-only yande.re API client: posts, tags, artists, pools, wiki, notes, users and forum, one class per resource",
     "type": "library",
     "license": "MIT",
     "keywords": [
         "yande",
         "yande.re",
-        "scraper",
-        "crawler",
-        "api"
+        "imageboard",
+        "api-client",
+        "client"
     ],
+    "homepage": "https://github.com/Steven-Qiang/yande-client",
+    "authors": [
+        {
+            "name": "Steven-Qiang",
+            "email": "git@qiangmou.ren"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/Steven-Qiang/yande-client/issues",
+        "source": "https://github.com/Steven-Qiang/yande-client"
+    },
     "require": {
         "php": ">=7.4",
         "ext-json": "*",
         "ext-openssl": "*"
+    },
+    "suggest": {
+        "ext-curl": "Optional transport, used when the stream transport cannot verify a certificate"
     },
     "autoload": {
         "psr-4": {

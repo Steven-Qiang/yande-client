@@ -1,29 +1,18 @@
 {
   "name": "yande-client",
-  "version": "1.0.0",
-  "description": "Client for the yande.re image board API: posts, tag posts and tag search",
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
+  "version": "1.0.1",
+  "description": "yande.re API client: posts, tags, artists, pools, wiki, notes, users and forum, one module per resource",
+  "author": "Steven-Qiang <git@qiangmou.ren>",
+  "license": "MIT",
+  "homepage": "https://github.com/Steven-Qiang/yande-client#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Steven-Qiang/yande-client.git",
+    "directory": "js"
   },
-  "files": [
-    "dist",
-    "README.md",
-    "README.zh-CN.md",
-    "LICENSE"
-  ],
-  "engines": {
-    "node": ">=18"
-  },
-  "scripts": {
-    "build": "tsc",
-    "test": "npm run build && node --test test/*.test.js",
-    "prepublishOnly": "npm run build"
+  "bugs": {
+    "url": "https://github.com/Steven-Qiang/yande-client/issues"
   },
   "keywords": [
     "yande",
@@ -32,24 +21,83 @@
     "client",
     "api"
   ],
-  "author": "Steven-Qiang <git@qiangmou.ren>",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Steven-Qiang/yande-client.git",
-    "directory": "js"
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./posts": {
+      "types": "./dist/posts.d.ts",
+      "import": "./dist/posts.js"
+    },
+    "./tags": {
+      "types": "./dist/tags.d.ts",
+      "import": "./dist/tags.js"
+    },
+    "./artists": {
+      "types": "./dist/artists.d.ts",
+      "import": "./dist/artists.js"
+    },
+    "./comments": {
+      "types": "./dist/comments.d.ts",
+      "import": "./dist/comments.js"
+    },
+    "./pools": {
+      "types": "./dist/pools.d.ts",
+      "import": "./dist/pools.js"
+    },
+    "./wiki": {
+      "types": "./dist/wiki.d.ts",
+      "import": "./dist/wiki.js"
+    },
+    "./notes": {
+      "types": "./dist/notes.d.ts",
+      "import": "./dist/notes.js"
+    },
+    "./users": {
+      "types": "./dist/users.d.ts",
+      "import": "./dist/users.js"
+    },
+    "./threads": {
+      "types": "./dist/threads.d.ts",
+      "import": "./dist/threads.js"
+    },
+    "./favorites": {
+      "types": "./dist/favorites.d.ts",
+      "import": "./dist/favorites.js"
+    },
+    "./package.json": "./package.json"
   },
-  "homepage": "https://github.com/Steven-Qiang/yande-client#readme",
-  "bugs": {
-    "url": "https://github.com/Steven-Qiang/yande-client/issues"
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "LICENSE",
+    "README.md",
+    "README.zh-CN.md",
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "npm run build && node --test test/*.test.js",
+    "prepublishOnly": "npm run build"
   },
   "publishConfig": {
     "access": "public"
   },
   "devDependencies": {
+    "@antfu/eslint-config": "^9.5.1",
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/git": "^10.0.1",
     "@types/node": "^22.20.7",
+    "conventional-changelog-conventionalcommits": "^8.0.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-format": "^2.0.1",
     "semantic-release": "^25.0.9",
     "typescript": "^5.9.3"
   }

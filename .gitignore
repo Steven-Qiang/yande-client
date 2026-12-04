@@ -5,6 +5,10 @@ node_modules/
 # 构建产物
 /js/dist/
 
+# 本地工具
+/tools/php-cs-fixer.phar
+.php-cs-fixer.cache
+
 # IDE
 .idea/
 .vscode/
