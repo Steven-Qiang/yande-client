@@ -224,17 +224,17 @@ The write endpoints (`post/create`, `post/update`, `tag/update`, `wiki/update`, 
 Requires PHP 7.4+ and Node 18+.
 
 ```bash
-npm install                  # git hooks and shared tooling
-npm run setup:php-cs-fixer   # download the PHP CS Fixer phar
+pnpm install                 # git hooks, workspace dependencies and tooling
+pnpm setup:php-cs-fixer      # download the PHP CS Fixer phar
 
-npm run lint                 # ESLint over js/
-npm run lint:fix             # ESLint with --fix
-npm run lint:php             # PHP CS Fixer, dry run
-npm run lint:php:fix         # PHP CS Fixer, apply
+pnpm lint                    # ESLint over js/
+pnpm lint:fix                # ESLint with --fix
+pnpm lint:php                # PHP CS Fixer, dry run
+pnpm lint:php:fix            # PHP CS Fixer, apply
 
 php tests/run.php            # PHP unit tests, no network
 php tests/integration.php    # PHP integration tests, hit yande.re
-npm test                     # build the npm package and run its tests
+pnpm test                    # build the npm package and run its tests
 ```
 
 Husky checks both languages before a commit: `pre-commit` runs lint-staged (ESLint on `js/**/*.{ts,js}`, PHP CS Fixer on `**/*.php`) and `commit-msg` runs commitlint against the Conventional Commits rules in `commitlint.config.js`.

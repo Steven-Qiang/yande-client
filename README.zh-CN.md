@@ -224,17 +224,17 @@ configure({ timeout: 30000 });
 需要 PHP 7.4+ 与 Node 18+。
 
 ```bash
-npm install                  # 安装 git 钩子与共享工具链
-npm run setup:php-cs-fixer   # 下载 PHP CS Fixer
+pnpm install                 # 安装 git 钩子、workspace 依赖与工具链
+pnpm setup:php-cs-fixer      # 下载 PHP CS Fixer
 
-npm run lint                 # 对 js/ 跑 ESLint
-npm run lint:fix             # ESLint 自动修复
-npm run lint:php             # PHP CS Fixer 检查
-npm run lint:php:fix         # PHP CS Fixer 修复
+pnpm lint                    # 对 js/ 跑 ESLint
+pnpm lint:fix                # ESLint 自动修复
+pnpm lint:php                # PHP CS Fixer 检查
+pnpm lint:php:fix            # PHP CS Fixer 修复
 
 php tests/run.php            # PHP 单元测试，不联网
 php tests/integration.php    # PHP 集成测试，真实请求 yande.re
-npm test                     # 构建 npm 包并跑其测试
+pnpm test                    # 构建 npm 包并跑其测试
 ```
 
 提交前 husky 会检查两种语言：`pre-commit` 跑 lint-staged（对 `js/**/*.{ts,js}` 跑 ESLint，对 `**/*.php` 跑 PHP CS Fixer），`commit-msg` 按 `commitlint.config.js` 的 Conventional Commits 规则跑 commitlint。

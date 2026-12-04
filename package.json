@@ -3,15 +3,16 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.6.0",
   "description": "Development tooling for the yande-client repository: git hooks, commit rules and linters",
   "scripts": {
     "prepare": "husky",
-    "lint": "npm --prefix js run lint",
-    "lint:fix": "npm --prefix js run lint:fix",
+    "lint": "pnpm --filter yande-client run lint",
+    "lint:fix": "pnpm --filter yande-client run lint:fix",
     "lint:php": "php tools/php-cs-fixer.phar fix --dry-run --diff",
     "lint:php:fix": "php tools/php-cs-fixer.phar fix",
     "setup:php-cs-fixer": "node tools/download-php-cs-fixer.js",
-    "test": "npm --prefix js test",
+    "test": "pnpm --filter yande-client test",
     "test:php": "php tests/run.php"
   },
   "lint-staged": {
