@@ -1,87 +1,163 @@
-## 获取 yande.re 的图片
+# yande-client
 
-### 说明
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-获取yande.re的图片信息，包括搜索，获取tag，搜索tag。其他功能暂不谢写
+Get post, tag and tag-search data from [yande.re](https://yande.re).
 
-需要国外的服务器，环境：**php>7.0**
+Data comes from the official yande.re JSON API (`/post.json`, `/tag.json`). Zero third-party dependencies.
 
+Two implementations with an identical response shape:
 
+| Package | Location | Install |
+| --- | --- | --- |
+| PHP 7.4 - 8.4 | repository root | `composer require steven-qiang/yande-client` |
+| Node 18+ | `js/` | `npm install yande-client` |
 
-写这些只是爱好。
+## PHP
 
-### 方法说明
+### Requirements
 
-#### yande::index
+- PHP >= 7.4
+- Extensions: `json`, `openssl`
+- Network access to yande.re
 
-```php
- /**  
-     * 获取首页图片
-     * 
-     * @access public 
-     * @param integer $page 页数
-     * @return array
-*/
-yande::index($page)
+TLS verification is always on and cannot be disabled.
+
+### Install
+
+```bash
+composer require steven-qiang/yande-client
 ```
 
-#### yande::tag
+### Usage
 
 ```php
-/**  
-     * 获取tag图片
-     * 
-     * @access public 
-     * @param string $tag tag名称
-     * @return array
-*/
-yande::tag($tag, $page)
+require 'vendor/autoload.php';
+
+$yande = new StevenQiang\Yande\Yande();
+
+$list = $yande->index(1);                        // front page, page 1
+$list = $yande->tag('cat', 1);                   // posts for a tag
+$list = $yande->searchTag('miku', 'count', 0);   // tag search
 ```
 
-#### yande::searchTag
+Proxy and timeout:
 
 ```php
-  /**   
-     * 搜索tag
-     * 
-     * @access public 
-     * @param string $keyword 关键词
-     * @param integer $order 排列方式 {name: 名称 count: tag下图片数量 date: 时间}
-     * @param integer $type 搜索类型 {0: General 1: Artist 3: Copyright 4: Character 5: Circle 6: Faults}
-     * @return array
-*/
-yande::searchTag($keyword, $order, $type)
+$yande = new StevenQiang\Yande\Yande([
+    'proxy' => 'http://127.0.0.1:7897',
+    'timeout' => 20,
+]);
 ```
 
+### Run as an HTTP endpoint
 
+```bash
+php -S 127.0.0.1:8000
+```
 
-### 将它作为接口？
+```
+http://127.0.0.1:8000/example.php?page=1
+http://127.0.0.1:8000/example.php?do=tag&tag=cat&page=1
+http://127.0.0.1:8000/example.php?do=searchTag&keyword=miku&order=count&type=0
+```
 
-example.php 为示例文件，作为参考
+Invalid arguments return 400, upstream failures return 502, everything else returns 500.
 
-获取首页的图片 ./example.php?page=页数
+## npm
 
-获取tag的图片 ./example.php?tag=tag名称&page=页数
+### Install
 
-搜索tag ./example.php?do=searchTag&keyword=关键词&order=排序方式&type=搜索类型
+```bash
+npm install yande-client
+```
 
-##### 字符所对应的排序方式 
+### Usage
 
-| name  | 名称       |
-| ----- | -------- |
-| count | tag下图片数量 |
-| date  | 时间       |
+```js
+import { YandeClient } from 'yande-client';
 
-##### 字符所对应的搜索类型
+const client = new YandeClient();
 
-| 0    | General   |
-| ---- | --------- |
-| 1    | Artist    |
-| 2    | Copyright |
-| 3    | Character |
-| 4    | Circle    |
-| 5    | Faults    |
+const latest = await client.index(1);
+const tagged = await client.tag('cat', 1);
+const found = await client.searchTag('miku', 'count', 0);
+```
 
-## Bug
+Invalid arguments throw `TypeError`; request or parse failures throw `YandeError` with an optional `statusCode`.
 
-如果有什么问题，请提交issues
+See [js/README.md](js/README.md) for details.
+
+## Response shape
+
+```json
+{
+  "message": "",
+  "data": [
+    {
+      "id": "1273284",
+      "show": "https://yande.re/post/show/1273284",
+      "alt": "Rating: Safe Score: 22 Tags: asian_clothes ... User: moonian",
+      "thumb": "https://assets.yande.re/data/preview/cf/15/cf15....jpg",
+      "large": "https://files.yande.re/image/cf15..../yande.re%201273284.jpg"
+    }
+  ]
+}
+```
+
+- `message` is empty on success and `"no data"` when nothing matched
+- `thumb` comes from `preview_url`, `large` from `file_url`
+- `alt` is assembled from `rating` / `score` / `tags` / `author`
+
+## Methods
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `index(page = 1, limit = 40)` | `page` below 1 is clamped; `limit` capped at 100 | post list |
+| `tag(tag, page = 1, limit = 40)` | `tag` must not be empty | post list |
+| `searchTag(keyword, order = 'name', type = 0, limit = 40)` | `order`: `name` / `count` / `date`; `type`: `0` General, `1` Artist, `3` Copyright, `4` Character, `5` Circle, `6` Faults | tag list |
+
+## Test
+
+```bash
+# PHP unit test
+php tests/run.php
+
+# PHP integration test, real requests to yande.re
+php tests/integration.php
+YANDE_PROXY=http://127.0.0.1:7897 php tests/integration.php
+
+# npm package
+cd js && npm test
+```
+
+## Layout
+
+```
+.
+├── src/                    PHP sources
+├── tests/                  PHP tests and shared fixtures
+├── example.php             HTTP endpoint example
+├── composer.json
+└── js/                     npm package
+    ├── src/                TypeScript sources
+    ├── test/
+    └── package.json
+```
+
+## Limitations
+
+- Relies on yande.re response fields; `alt` assembly needs updating if they change
+- Read-only, no image download support
+- Rate limited; frequent requests return non-2xx
+
+## Release
+
+Releases are automated by GitHub Actions (`.github/workflows/release.yml`):
+
+- npm: semantic-release publishes the `js/` package on every push to `master`, following Conventional Commits
+- PHP: Packagist reads this repository; the tags created by the release job become package versions
+
+## License
+
+MIT, see [LICENSE](LICENSE).

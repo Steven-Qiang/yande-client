@@ -1,0 +1,56 @@
+{
+  "name": "yande-client",
+  "version": "1.0.0",
+  "description": "Client for the yande.re image board API: posts, tag posts and tag search",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test test/*.test.js",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "yande",
+    "yande.re",
+    "imageboard",
+    "client",
+    "api"
+  ],
+  "author": "Steven-Qiang <git@qiangmou.ren>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Steven-Qiang/yande-client.git",
+    "directory": "js"
+  },
+  "homepage": "https://github.com/Steven-Qiang/yande-client#readme",
+  "bugs": {
+    "url": "https://github.com/Steven-Qiang/yande-client/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/git": "^10.0.1",
+    "@types/node": "^22.20.7",
+    "semantic-release": "^25.0.9",
+    "typescript": "^5.9.3"
+  }
+}

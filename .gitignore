@@ -1,0 +1,20 @@
+# 依赖
+/vendor/
+node_modules/
+
+# 构建产物
+/js/dist/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# 系统
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# 本地运行产物
+*.log
+*.cache

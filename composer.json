@@ -1,0 +1,30 @@
+{
+    "name": "steven-qiang/yande-client",
+    "description": "Get post, tag and tag-search data from yande.re via its public JSON API",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "yande",
+        "yande.re",
+        "scraper",
+        "crawler",
+        "api"
+    ],
+    "require": {
+        "php": ">=7.4",
+        "ext-json": "*",
+        "ext-openssl": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "StevenQiang\\Yande\\": "src/"
+        }
+    },
+    "scripts": {
+        "test": "php tests/run.php",
+        "test:integration": "php tests/integration.php"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
